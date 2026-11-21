@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Liqui — RetroAchievements on Real Hardware</title>
 <meta name="author" content="Liqui">
-<meta name="description" content="RetroAchievements on real NES, Super Nintendo, Mega Drive and Sega Saturn hardware. Four tools, one goal: the flash cartridge reads what the achievement set needs while the game runs, so achievements unlock on the actual machine.">
+<meta name="description" content="RetroAchievements on real NES, Super Nintendo, Mega Drive, Sega Saturn and Sega Dreamcast hardware. Five tools, one goal: what the achievement set needs is read on the real console while the game runs, so achievements unlock on the actual machine.">
 <link rel="canonical" href="https://liquid-wq.github.io/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Liqui">
@@ -140,6 +140,11 @@ main{flex:1;display:flex;align-items:center;padding:44px 0 20px}
   filter:saturate(.8) drop-shadow(0 0 10px rgba(110,130,230,.22));
 }
 .pick--dc .pick__text{margin-top:14px;font-style:italic}
+.pick--dc-live{border-style:solid;--glow:rgba(120,140,255,.14)}
+.pick--dc-live:hover,.pick--dc-live:focus-visible{transform:translateY(-2px);border-color:#8a86c8;box-shadow:0 0 34px rgba(120,140,255,.16)}
+.pick--dc-live .pick__text{font-style:normal}
+.pick--dc-live .pick__go{color:#8a86c8;align-self:center}
+h1 .h1dc{background:linear-gradient(90deg,#4f8fe0 0%,#8a86c8 50%,#e8914a 100%);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:500}
 
 /* ---------- gemeinsamer Unterbau ---------- */
 .shared{
@@ -163,11 +168,11 @@ footer a:hover{border-color:var(--md)}
 
 <header>
   <div class="wrap">
-    <p class="eyebrow"><span class="slash">//</span> Flash cartridges &middot; Real hardware &middot; RetroAchievements</p>
-    <h1>Earn RetroAchievements on an actual <i>NES</i>, <em>Super Nintendo</em>, <b>Mega Drive</b> or <u>Saturn</u>.</h1>
+    <p class="eyebrow"><span class="slash">//</span> Flash cartridges &middot; GDEMU &middot; Real hardware &middot; RetroAchievements</p>
+    <h1>Earn RetroAchievements on an actual <i>NES</i>, <em>Super Nintendo</em>, <b>Mega Drive</b>, <u>Saturn</u> or <span class="h1dc">Dreamcast</span>.</h1>
     <p class="sub">
-      No emulator, no ROM patch. The flash cartridge reads what the achievement set
-      needs while the game runs, and your PC evaluates the achievement conditions
+      No emulator, no ROM patch. What the achievement set needs is read on the real
+      console while the game runs, and your PC evaluates the achievement conditions
       from what it sees. Pick your console.
     </p>
   </div>
@@ -219,11 +224,16 @@ footer a:hover{border-color:var(--md)}
         <span class="pick__go">Open RAW-TURN &rsaquo;</span>
       </a>
 
-      <div class="pick pick--dc">
-        <p class="pick__console">Dreamcast &middot; in development</p>
+      <a class="pick pick--dc pick--dc-live" href="https://liquid-wq.github.io/dream-raw/">
+        <p class="pick__console">Sega Dreamcast</p>
         <p class="logo">DREAM-RAW</p>
-        <p class="pick__text">Let's dream it will happen.</p>
-      </div>
+        <p class="pick__text">
+          For the <b>GDEMU</b>. Its own console menu, <b>DC-RAW</b>, starts your games and
+          passes the values to your PC over a serial cable, and the program sets up the SD
+          card for you.
+        </p>
+        <span class="pick__go">Open DREAM-RAW &rsaquo;</span>
+      </a>
 
     </div>
 
