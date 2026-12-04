@@ -280,10 +280,12 @@ a.ausgabe:hover,a.ausgabe:focus-visible{border-color:#8fc4ff;box-shadow:0 0 22px
 .mind__lines{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;overflow:visible}
 .mind__lines .heute{stroke:#ffc020;stroke-width:1.5}
 .mind__lines .spaeter{stroke:#5f5f5f;stroke-width:1.5}
+.mind__lines .bald{stroke:#c9971c;stroke-width:1.5;stroke-dasharray:5 4}
 .mind__lines text{font:500 10.5px 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;
   paint-order:stroke;stroke:#070605;stroke-width:7px;stroke-linejoin:round}
 .mind__lines .lbl--heute{fill:#ffc020}
 .mind__lines .lbl--spaeter{fill:#8a8a8a}
+.mind__lines .lbl--bald{fill:#c9971c}
 @media(max-width:819px){.mind__lines{display:none}}
 .mind__title{width:100%;text-align:center;margin:0 0 40px;padding:22px 16px;font-family:'Press Start 2P',monospace;
   font-size:clamp(14px,2.3vw,22px);line-height:1.7;font-weight:400;letter-spacing:.02em;position:relative;
@@ -303,6 +305,7 @@ a.ausgabe:hover,a.ausgabe:focus-visible{border-color:#8fc4ff;box-shadow:0 0 22px
 @keyframes logopuls{0%,100%{text-shadow:0 0 8px rgba(255,192,32,.45),0 0 20px rgba(255,140,40,.2)}50%{text-shadow:0 0 12px rgba(255,210,90,.9),0 0 30px rgba(255,160,40,.5)}}
 .mind__lines .signal--heute{fill:#ffc020;filter:drop-shadow(0 0 3px #ffc020)}
 .mind__lines .signal--spaeter{fill:#8a8a8a}
+.mind__lines .signal--bald{fill:#c9971c}
 footer{padding:40px 0 56px;color:var(--ink-dim);font-size:14px;text-align:center}
 footer a{color:var(--md);text-decoration:none;border-bottom:1px solid var(--line)}
 footer a:hover{border-color:var(--md)}
@@ -350,7 +353,7 @@ footer a:hover{border-color:var(--md)}
         </p>
         <span class="pick__go">Open RAW-SNES &rsaquo;</span>
       </a>
-      <a class="pick pick--md" data-to="heute" href="https://liquid-wq.github.io/mega-raw/">
+      <a class="pick pick--md" data-to="bald" href="https://liquid-wq.github.io/mega-raw/">
         <p class="pick__console">Mega Drive &middot; Genesis</p>
         <p class="logo">MEGA-RAW</p>
         <p class="pick__text">For the <b>Mega EverDrive</b>. One program file with the cores built in. The cartridge identifies itself, so there is nothing to select &mdash; and it brings its own in-game save state menu along.</p>
@@ -448,6 +451,7 @@ footer a:hover{border-color:var(--md)}
     var s=m.querySelector('.mind__lines'), c=m.querySelector('.mind__center');
     var r=m.getBoundingClientRect(), cr=c.getBoundingClientRect();
     var h='<defs><marker id="p-heute" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ffc020"/></marker>'+
+          '<marker id="p-bald" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c9971c"/></marker>'+
           '<marker id="p-spaeter" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5f5f5f"/></marker></defs>';
     var lb='';
     m.querySelectorAll('[data-to]').forEach(function(t){
@@ -457,7 +461,7 @@ footer a:hover{border-color:var(--md)}
       var k=t.getAttribute('data-to');
       h+='<line class="'+k+'" x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" marker-end="url(#p-'+k+')"/>';
       var mx=(x1+x2)/2, my=(y1+y2)/2+4;
-      lb+='<text class="lbl--'+k+'" x="'+mx+'" y="'+my+'" text-anchor="middle">'+(k==='heute'?'Popup supported':'Not supported yet')+'</text>';
+      lb+='<text class="lbl--'+k+'" x="'+mx+'" y="'+my+'" text-anchor="middle">'+(k==='heute'?'Popup supported':k==='bald'?'Coming soon':'Not supported yet')+'</text>';
       if(!ruhig){
         var f=1-14/Math.hypot(x2-x1,y2-y1), p='M'+x1+' '+y1+' L'+(x1+(x2-x1)*f)+' '+(y1+(y2-y1)*f);
         for(var n=0;n<2;n++) h+='<circle class="signal signal--'+k+'" r="3"><animateMotion dur="1.6s" begin="'+(n*0.8)+'s" repeatCount="indefinite" path="'+p+'" keyPoints="0;1" keyTimes="0;1"/><animate attributeName="opacity" values="0;1;1;0" dur="1.6s" begin="'+(n*0.8)+'s" repeatCount="indefinite"/></circle>';
