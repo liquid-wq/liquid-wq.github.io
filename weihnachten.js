@@ -289,8 +289,12 @@
     var start = null;
     function startDreier(x0, y0) {
       if (!start) {
-        var lo = Math.round(innerWidth * 0.4 / SP), hi = Math.round(innerWidth * 0.6 / SP), wahl = [];
-        for (var c = lo; c <= hi; c++) if (!liste(c).length && !unterwegs(c)) wahl.push(c);
+        // links oder rechts am Rand, neben dem Inhalt, damit man das Abholen sieht
+        var wahl = [], seiten = [[0.04, 0.14], [0.86, 0.96]];
+        for (var si = 0; si < 2; si++) {
+          var lo = Math.round(innerWidth * seiten[si][0] / SP), hi = Math.round(innerWidth * seiten[si][1] / SP);
+          for (var c = lo; c <= hi; c++) if (!liste(c).length && !unterwegs(c)) wahl.push(c);
+        }
         if (!wahl.length) { stand.dreierGezeigt = true; merken(stand); return; }
         start = { c: wahl[Math.floor(Math.random() * wahl.length)], farbe: Math.floor(Math.random() * FARBEN.length) };
       }
