@@ -5,433 +5,310 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Liqui — RetroAchievements on Real Hardware</title>
 <meta name="author" content="Liqui">
-<meta name="description" content="RetroAchievements on real NES, Super Nintendo, Mega Drive, Sega Saturn and Sega Dreamcast hardware. Five tools, one goal: what the achievement set needs is read on the real console while the game runs, so achievements unlock on the actual machine.">
+<meta name="description" content="RetroAchievements on real NES, Super Nintendo, Mega Drive, Sega Saturn and Sega Dreamcast hardware. Wireless with MULTI-RAW ESP, no PC needed. With an OSSC and RAW-BEAM, popups and your achievement list appear right in your TV picture.">
 <link rel="canonical" href="https://liquid-wq.github.io/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Liqui">
-<meta property="og:title" content="RetroAchievements on Real Hardware">
-<meta property="og:description" content="Four tools, one goal: earn RetroAchievements on an actual NES, Super Nintendo, Mega Drive or Sega Saturn.">
+<meta property="og:title" content="Your console unlocks it. Your TV shows it.">
+<meta property="og:description" content="Wireless RetroAchievements on real consoles. Popups and your achievement list right in your TV picture.">
 <meta property="og:url" content="https://liquid-wq.github.io/">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="RetroAchievements on Real Hardware">
-<meta name="twitter:description" content="Four tools, one goal: earn RetroAchievements on an actual NES, Super Nintendo, Mega Drive or Sega Saturn.">
+<meta name="twitter:title" content="Your console unlocks it. Your TV shows it.">
+<meta name="twitter:description" content="Wireless RetroAchievements on real consoles. Popups and your achievement list right in your TV picture.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#070605;
-  --ink:#d9cfc4;
-  --ink-dim:#7d7267;
-  --line:#221a15;
-  /* Phosphorfarben: gruen fuer den NES, violett fuer die Super Nintendo,
-     bernstein fuer das Mega Drive, blau fuer die Saturn */
-  --nes:#38e07b;
-  --snes:#b49cff;
-  --nes-deep:#0a1a10;
-  --md:#ffb454;
-  --md-deep:#1a1008;
-  --sat:#5cc8ff;
-  --red:#ff5a3c;
+  --bg:#070605;--ink:#d9cfc4;--ink-dim:#8a7f74;--line:#2a211b;
+  --gold:#ffc020;--nes:#38e07b;--snes:#b49cff;--md:#ffb454;--sat:#5cc8ff;--dc:#8a86c8;--red:#ff5a3c;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-@media (prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
-}
-body{
-  margin:0;min-height:100vh;background:var(--bg);color:var(--ink);
-  font-family:'JetBrains Mono',ui-monospace,monospace;font-size:16px;line-height:1.7;
-  -webkit-font-smoothing:antialiased;display:flex;flex-direction:column;
-  position:relative;overflow-x:hidden;
-}
-/* Weihnachtsgruss ganz oben */
-.xmas{font-family:'Press Start 2P',monospace;font-size:clamp(20px,4vw,34px);line-height:1.3;text-align:center;
-  margin:0 0 26px;color:#1fbf4f;letter-spacing:.04em;
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:'JetBrains Mono',ui-monospace,monospace;
+  font-size:16px;line-height:1.7;-webkit-font-smoothing:antialiased;position:relative;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:9;
+  background:repeating-linear-gradient(to bottom,rgba(0,0,0,0) 0 2px,rgba(0,0,0,.26) 2px 3px);mix-blend-mode:multiply}
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:8;
+  background:radial-gradient(ellipse at 50% 40%,transparent 55%,rgba(0,0,0,.6) 100%)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 22px;position:relative;z-index:1}
+a{color:var(--gold)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+
+/* Kopfzeile: nur drei Ziele */
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px 24px;padding:26px 0 0}
+.top__name{font-family:'Press Start 2P',monospace;font-size:13px;color:var(--gold);text-decoration:none}
+.top nav{display:flex;gap:8px 24px;flex-wrap:wrap;font-size:14px}
+.top nav a{color:var(--ink);text-decoration:none;border-bottom:1px solid transparent}
+.top nav a:hover{border-color:var(--gold);color:var(--gold)}
+
+.xmas{font-family:'Press Start 2P',monospace;font-size:clamp(16px,3vw,24px);line-height:1.3;text-align:center;
+  margin:34px 0 0;color:#1fbf4f;letter-spacing:.04em;
   text-shadow:0 0 10px rgba(31,191,79,.65),0 0 26px rgba(31,191,79,.35),2px 2px 0 #0b3d1a}
-.mind__hinweis{text-align:center;margin:-6px 0 34px;font-size:13px}
-.mind__hinweis .puls{text-transform:none;letter-spacing:.04em;animation-name:puls-leise}
-@keyframes puls-leise{
-  0%,100%{transform:scale(1);text-shadow:0 0 6px rgba(255,40,40,.6)}
-  50%{transform:scale(1.05);text-shadow:0 0 16px rgba(255,40,40,1),0 0 28px rgba(255,40,40,.5)}}
-/* "wireless" in der News-Zeile: rot, pulsierend */
-.puls{display:inline-block;color:#ff3b3b;font-weight:700;text-transform:uppercase;letter-spacing:.08em;
-  text-shadow:0 0 8px rgba(255,40,40,.8);animation:puls 1.3s ease-in-out infinite}
-@keyframes puls{
-  0%,100%{transform:scale(1);text-shadow:0 0 6px rgba(255,40,40,.6)}
-  50%{transform:scale(1.18);text-shadow:0 0 18px rgba(255,40,40,1),0 0 32px rgba(255,40,40,.6)}}
-/* CRT-Zeilen ueber der ganzen Seite */
-body::before{
-  content:'';position:fixed;inset:0;pointer-events:none;z-index:9;
-  background:repeating-linear-gradient(to bottom,rgba(0,0,0,0) 0 2px,rgba(0,0,0,.26) 2px 3px);
-  mix-blend-mode:multiply;
-}
-body::after{
-  content:'';position:fixed;inset:0;pointer-events:none;z-index:8;
-  background:radial-gradient(ellipse at 50% 40%,transparent 55%,rgba(0,0,0,.6) 100%);
-}
-.wrap{max-width:1000px;margin:0 auto;padding:0 22px;position:relative;z-index:1;width:100%}
-a:focus-visible{outline:2px solid var(--md);outline-offset:4px}
 
-header{padding:64px 0 8px;text-align:center}
-.eyebrow{
-  font-size:12.5px;letter-spacing:.24em;text-transform:uppercase;
-  color:var(--ink-dim);margin:0;
-}
-.eyebrow .slash{color:var(--red);font-weight:700}
-h1{
-  font-size:clamp(20px,3.4vw,30px);letter-spacing:.02em;font-weight:500;
-  margin:22px 0 0;color:var(--ink);line-height:1.45;
-}
-h1 b{color:var(--md);font-weight:500}
-h1 i{color:var(--nes);font-style:normal;font-weight:500}
-h1 u{color:var(--sat);text-decoration:none;font-weight:500}
-h1 em{color:var(--snes);font-style:normal;font-weight:500}
-.sub{max-width:60ch;margin:20px auto 0;color:var(--ink-dim);font-size:15.5px}
+/* Hero */
+.hero{text-align:center;padding:40px 0 0}
+.eyebrow{margin:0;font-size:12.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--ink-dim)}
+h1 .puls{display:inline-block;font-style:normal;color:#ff3b3b;text-shadow:0 0 10px rgba(255,40,40,.8);animation:puls 1.3s ease-in-out infinite}
+@keyframes puls{0%,100%{transform:scale(1)}50%{transform:scale(1.12);text-shadow:0 0 18px rgba(255,40,40,1)}}
+h1{font-family:'Press Start 2P',monospace;font-weight:400;font-size:clamp(20px,4vw,40px);line-height:1.45;margin:22px 0 0;color:#fff}
+h1 span{color:var(--gold);text-shadow:0 0 10px rgba(255,192,32,.6),0 0 30px rgba(255,140,40,.3)}
+.hero__tools{margin:22px 0 0;font-size:clamp(15px,2.2vw,22px);color:var(--ink)}
+.hero__tools b{font-family:'Press Start 2P',monospace;font-weight:400;font-size:.8em;letter-spacing:.02em}
+.hero__tools .t-esp{background:linear-gradient(90deg,#38e07b 0%,#5cc8ff 34%,#b49cff 67%,#ffb454 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero__tools .t-beam{color:var(--gold);text-shadow:0 0 8px rgba(255,192,32,.5)}
+.hero__tools span{color:var(--ink-dim);font-size:.8em}
+.hero__sub{max-width:62ch;margin:22px auto 0;color:var(--ink-dim);font-size:16px}
+.hero__sub b{color:var(--ink);font-weight:500}
 
-/* ---------- die Kacheln ---------- */
-main{flex:1;display:flex;align-items:center;padding:44px 0 20px}
-.picks{display:grid;gap:20px;width:100%}
-@media(min-width:820px){.picks{grid-template-columns:1fr 1fr}}
+.film{position:relative;margin:40px auto 0;border:2px solid var(--gold);background:#000;box-shadow:0 0 40px rgba(255,192,32,.18);
+  aspect-ratio:16/9;overflow:hidden}
+.film video{display:block;width:100%;height:100%;object-fit:cover}
+.film__play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.25);border:0;cursor:pointer;width:100%}
+.film__play span{font:700 16px 'JetBrains Mono',monospace;color:#070605;background:var(--gold);padding:14px 28px;
+  box-shadow:0 0 30px rgba(255,192,32,.6);animation:play 1.6s ease-in-out infinite}
+@keyframes play{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+.film.laeuft .film__play{display:none}
 
-.pick{
-  position:relative;display:flex;flex-direction:column;text-decoration:none;color:inherit;
-  border:1px solid var(--line);padding:34px 28px 30px;overflow:hidden;
-  transition:border-color .18s,transform .18s,box-shadow .18s;
-}
-.pick::before{
-  content:'';position:absolute;inset:0;opacity:.45;transition:opacity .18s;
-  background:radial-gradient(ellipse at 50% 120%,var(--glow) 0%,transparent 70%);
-}
-.pick:hover,.pick:focus-visible{transform:translateY(-3px)}
-.pick:hover::before,.pick:focus-visible::before{opacity:1}
+/* Drei Schritte */
+.steps{display:grid;gap:18px;margin:40px 0 0}
+@media(min-width:820px){.steps{grid-template-columns:repeat(3,1fr)}}
+.step{border:1px solid var(--line);padding:24px 24px 22px;background:rgba(0,0,0,.25)}
+.step--hl{border-color:var(--gold);background:rgba(255,192,32,.05)}
+.step__n{font-family:'Press Start 2P',monospace;font-size:20px;color:var(--gold)}
+.step h3{margin:12px 0 6px;font-size:16px;color:#fff;font-weight:700}
+.step p{margin:0;font-size:14px;line-height:1.6;color:var(--ink-dim)}
+.step p b{color:var(--gold);font-weight:500}
 
-.pick--nes{--glow:rgba(56,224,123,.16)}
-.pick--nes:hover,.pick--nes:focus-visible{border-color:var(--nes);box-shadow:0 0 34px rgba(56,224,123,.16)}
-.pick--md{--glow:rgba(255,180,84,.16)}
-.pick--md:hover,.pick--md:focus-visible{border-color:var(--md);box-shadow:0 0 34px rgba(255,180,84,.16)}
-.pick--snes{--glow:rgba(180,156,255,.16)}
-.pick--snes:hover,.pick--snes:focus-visible{border-color:var(--snes);box-shadow:0 0 34px rgba(180,156,255,.16)}
-.pick--sat{--glow:rgba(92,200,255,.16)}
-.pick--sat:hover,.pick--sat:focus-visible{border-color:var(--sat);box-shadow:0 0 34px rgba(92,200,255,.16)}
+.cta{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin:34px 0 0}
+.btn{display:inline-block;padding:15px 28px;font-weight:700;font-size:15px;text-decoration:none;transition:transform .15s,box-shadow .15s}
+.btn--main{background:var(--gold);color:#111;box-shadow:0 0 22px rgba(255,192,32,.3)}
+.btn--main:hover{transform:translateY(-2px);box-shadow:0 0 36px rgba(255,192,32,.6)}
+.btn--line{border:1px solid var(--gold);color:var(--gold)}
+.btn--line:hover{background:rgba(255,192,32,.08)}
+.systems{margin:26px 0 0;text-align:center;font-size:13.5px;letter-spacing:.1em;color:var(--ink-dim)}
+.systems b{color:var(--ink);font-weight:500}
 
-.pick__console{
-  position:relative;font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;
-  color:var(--ink-dim);margin:0 0 18px;
-}
-.logo{
-  position:relative;font-family:'Press Start 2P',monospace;
-  font-size:clamp(19px,3.4vw,29px);line-height:1.25;letter-spacing:.02em;margin:0;
-}
-.pick--nes .logo{color:var(--nes);text-shadow:0 0 8px rgba(56,224,123,.5),0 0 24px rgba(56,224,123,.28)}
-.pick--md .logo{color:var(--md);text-shadow:0 0 8px rgba(255,180,84,.5),0 0 24px rgba(255,90,60,.28)}
-.pick--snes .logo{color:var(--snes);text-shadow:0 0 8px rgba(180,156,255,.5),0 0 24px rgba(180,156,255,.28)}
-.pick--sat .logo{color:var(--sat);text-shadow:0 0 8px rgba(92,200,255,.5),0 0 24px rgba(92,200,255,.28)}
+/* Abschnitte */
+section{margin-top:96px}
+.kicker{margin:0;text-align:center;font-size:12.5px;letter-spacing:.22em;text-transform:uppercase}
+h2{font-family:'Press Start 2P',monospace;font-weight:400;font-size:clamp(16px,2.6vw,24px);line-height:1.55;text-align:center;margin:14px 0 0;color:#fff}
+.lead{max-width:64ch;margin:16px auto 0;text-align:center;color:var(--ink-dim);font-size:15.5px}
+.lead b{color:var(--ink);font-weight:500}
 
-.pick__text{position:relative;margin:20px 0 0;font-size:14.5px;line-height:1.72;color:var(--ink-dim)}
-.pick__text b{color:var(--ink);font-weight:500}
-.pick__text b.ra{color:#ffc020;font-weight:700}
+/* RAW-BEAM */
+.beam .kicker{color:var(--gold)}
+.beam h2 span{color:var(--gold)}
+.gifs{display:grid;gap:18px;margin:32px 0 0}
+@media(min-width:820px){.gifs{grid-template-columns:1fr 1fr}}
+figure{margin:0;border:1px solid var(--line);background:rgba(0,0,0,.3)}
+figure img{display:block;width:100%;height:auto}
+figcaption{padding:12px 16px;font-size:13.5px;color:var(--ink-dim)}
+figcaption b{color:var(--ink);font-weight:500}
+.beam__links{display:flex;justify-content:center;gap:10px 28px;flex-wrap:wrap;margin:22px 0 0;font-size:14px}
 
-.pick__go{
-  position:relative;display:inline-block;margin:auto 0 0;padding-top:22px;
-  align-self:flex-start;font-size:14px;
-  border-bottom:1px solid transparent;transition:border-color .18s;
-}
-.pick--nes .pick__go{color:var(--nes)}
-.pick--md .pick__go{color:var(--md)}
-.pick--snes .pick__go{color:var(--snes)}
-.pick--sat .pick__go{color:var(--sat)}
-.pick:hover .pick__go{border-color:currentColor}
+/* Eigene Menues */
+.menus .kicker{color:var(--snes)}
+.menus__grid{display:grid;gap:18px;margin:32px 0 0}
+@media(min-width:820px){.menus__grid{grid-template-columns:1fr 1fr}}
+.menu{border:2px solid var(--c);background:rgba(0,0,0,.3);display:flex;flex-direction:column;text-decoration:none;color:inherit;transition:box-shadow .18s,transform .18s}
+.menu:hover{transform:translateY(-3px);box-shadow:0 0 34px var(--g)}
+.menu--snes{--c:var(--snes);--g:rgba(180,156,255,.25)}
+.menu--md{--c:var(--md);--g:rgba(255,180,84,.25)}
+.menu__bild{aspect-ratio:16/9;background:#111;display:flex;align-items:center;justify-content:center;color:#6d655d;font-size:13px;text-align:center;padding:16px}
+.menu__bild{aspect-ratio:1116/780}
+.menu__bild--video{padding:0;background:#000}
+.menu__bild--video video{display:block;width:100%;height:100%}
+.menu__bild--bald span{font-family:'Press Start 2P',monospace;font-size:clamp(13px,1.8vw,18px);line-height:1.8;color:var(--c);
+  text-shadow:0 0 10px var(--g);animation:bald 2.4s ease-in-out infinite}
+@keyframes bald{0%,100%{opacity:.55}50%{opacity:1}}
+.menu__text{padding:22px 24px 24px}
+.menu__tag{font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--c)}
+.menu__tag .neu{display:inline-block;margin-right:8px;padding:1px 7px;color:#070605;background:var(--c);letter-spacing:.12em}
+.menu h3{margin:8px 0 6px;font-size:18px;color:#fff}
+.menu p{margin:0;font-size:14px;line-height:1.6;color:var(--ink-dim)}
+.menus__more{margin:18px 0 0;text-align:center;font-size:13.5px;color:var(--ink-dim)}
 
-/* Ausblick: keine Verlinkung, ueber beide Spalten, ruhiger als die Kacheln */
-.pick--dc{
-  grid-column:1/-1;align-items:center;text-align:center;padding:26px 28px 24px;
-  border-style:dashed;--glow:rgba(120,140,255,.10);
-}
-.pick--dc:hover{transform:none}
-.pick--dc .pick__console{margin-bottom:14px}
-.pick--dc .logo{
-  background:linear-gradient(90deg,#4f8fe0 0%,#8a86c8 50%,#e8914a 100%);
-  -webkit-background-clip:text;background-clip:text;color:transparent;
-  filter:saturate(.8) drop-shadow(0 0 10px rgba(110,130,230,.22));
-}
-.pick--dc .pick__text{margin-top:14px;font-style:italic}
-.pick--dc-live{border-style:solid;--glow:rgba(120,140,255,.14)}
-.pick--dc-live:hover,.pick--dc-live:focus-visible{transform:translateY(-2px);border-color:#8a86c8;box-shadow:0 0 34px rgba(120,140,255,.16)}
-.pick--dc-live .pick__text{font-style:normal}
-.pick--dc-live .pick__go{color:#8a86c8;align-self:center}
-h1 .h1dc{background:linear-gradient(90deg,#4f8fe0 0%,#8a86c8 50%,#e8914a 100%);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:500}
+/* Zusatzchips */
+.chips{position:relative;border:2px solid var(--snes);padding:48px 32px 40px;
+  background:radial-gradient(ellipse at 50% 0%,rgba(180,156,255,.16) 0%,rgba(180,156,255,.03) 60%,transparent 100%);
+  animation:chipglow 3s ease-in-out infinite}
+@keyframes chipglow{0%,100%{box-shadow:0 0 24px rgba(180,156,255,.18)}50%{box-shadow:0 0 60px rgba(180,156,255,.45),inset 0 0 24px rgba(180,156,255,.08)}}
+.chips__badge{position:absolute;top:-22px;left:50%;transform:translateX(-50%);white-space:nowrap;
+  font-size:26px;line-height:1;letter-spacing:.12em;padding:6px 14px;background:var(--bg);border:2px solid var(--snes);
+  box-shadow:0 0 18px rgba(180,156,255,.5)}
+.chips .kicker{color:var(--snes)}
+.chips h2{font-size:clamp(18px,3.2vw,30px)}
+.chips h2 span{color:var(--snes);text-shadow:0 0 12px rgba(180,156,255,.7)}
+.chips .lead{font-size:16.5px;color:var(--ink)}
+.chips .lead b{color:var(--snes)}
+.chips__row{display:grid;gap:12px;margin:30px 0 0;grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.chip{border:1px solid rgba(180,156,255,.45);padding:18px 16px;text-align:center;background:rgba(180,156,255,.05)}
+.chip b{display:block;font-family:'Press Start 2P',monospace;font-weight:400;font-size:14px;color:var(--snes);text-shadow:0 0 8px rgba(180,156,255,.5)}
+.chip span{display:block;margin-top:10px;font-size:13px;color:var(--ink-dim)}
 
-/* MULTI-RAW: ueber beide Spalten, Verlauf aus allen vier Konsolenfarben */
-.pick--multi{
-  grid-column:1/-1;align-items:center;text-align:center;padding:30px 28px 26px;
-  border-image:linear-gradient(90deg,#38e07b 0%,#5cc8ff 34%,#b49cff 67%,#ffb454 100%) 1;
-  --glow:rgba(140,190,255,.14);
-}
-.pick--multi:hover,.pick--multi:focus-visible{transform:translateY(-2px);box-shadow:0 0 38px rgba(140,190,255,.18)}
-.pick--multi .pick__console{margin-bottom:14px}
-.pick--multi .logo{
-  background:linear-gradient(90deg,#38e07b 0%,#5cc8ff 34%,#b49cff 67%,#ffb454 100%);background-size:200% 100%;
-  -webkit-background-clip:text;background-clip:text;color:transparent;
-  filter:drop-shadow(0 0 12px rgba(140,190,255,.26));animation:multiflow 9s linear infinite;
-}
-@keyframes multiflow{from{background-position:0% 0}to{background-position:-200% 0}}
-.pick--multi .pick__text{margin-top:14px;max-width:70ch}
-.pick--multi .pick__go{color:#8fc4ff;align-self:center}
-.pick--popup{grid-column:1/-1;align-items:center;text-align:center;padding:30px 28px 26px;
-  border-color:rgba(255,192,32,.3);--glow:rgba(255,192,32,.14)}
-.pick--popup:hover,.pick--popup:focus-visible{transform:translateY(-2px);border-color:#ffc020;box-shadow:0 0 38px rgba(255,192,32,.16)}
-.pick--popup .pick__console{margin-bottom:14px}
-.pick--popup .logo{color:#ffc020;text-shadow:0 0 8px rgba(255,192,32,.5),0 0 24px rgba(255,140,40,.28)}
-.pick--popup .popup-sub{display:block;font-size:.55em;margin-top:10px}
-.pick--popup .pick__text{margin-top:14px;max-width:70ch}
-.pick--popup .pick__go{color:#ffc020;align-self:center}.pick__soon{position:relative;display:inline-block;margin-top:14px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;
-  padding:4px 10px;border:1px dashed var(--line);color:var(--ink-dim)}
-/* RAW-BEAM als Verteiler: oben das Popup, darunter die zwei Wege */
-.hub{margin-top:26px;border:1px solid rgba(255,192,32,.3);padding:0 0 22px;position:relative}
-.hub__head{display:flex;flex-direction:column;align-items:center;text-align:center;text-decoration:none;color:inherit;
-  padding:30px 28px 6px;position:relative}
-.hub__head .logo{color:#ffc020;text-shadow:0 0 8px rgba(255,192,32,.5),0 0 24px rgba(255,140,40,.28)}
-.hub__title{position:relative;margin:16px 0 0;font-size:clamp(15px,2.2vw,18px);color:var(--ink)}
-.hub__head .pick__text{margin-top:10px;max-width:66ch}
-.hub__head .pick__go{color:#ffc020;align-self:center}
-.hub__head:hover .pick__go{border-color:currentColor}
-.hub__fork{display:block;width:60%;height:46px;margin:6px auto 0}
-.hub__fork path{stroke:rgba(255,192,32,.45);stroke-width:1.5;fill:none;vector-effect:non-scaling-stroke}
-.hub__ways{display:grid;gap:20px;padding:0 22px}
-@media(min-width:820px){.hub__ways{grid-template-columns:1fr 1fr}}
-.hub__ways .pick--multi{grid-column:auto}
-/* MULTI-RAW: Wahl zwischen ESP und PC */
-.ausgaben__titel{position:relative;margin:6px 0 0;font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;color:#8fc4ff}
-.ausgaben{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:40px;width:100%;flex:1}
-.ausgabe{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
-  border:1px solid rgba(143,196,255,.45);padding:16px 8px 14px;text-decoration:none;color:inherit;
-  background:rgba(0,0,0,.3);transition:border-color .18s,box-shadow .18s,transform .18s}
-a.ausgabe:hover,a.ausgabe:focus-visible{border-color:#8fc4ff;box-shadow:0 0 22px rgba(143,196,255,.25);transform:translateY(-2px)}
-.ausgabe--bald{border-style:dashed;border-color:var(--line);opacity:.7}
-.ausgabe__kopf{margin:0;font-size:13.5px;line-height:1.5;color:var(--ink);font-weight:500}
-.ausgabe__kopf .puls{text-transform:uppercase;letter-spacing:.08em}
-.ausgabe__text{margin:8px 0 0;font-size:12.5px;line-height:1.5;color:var(--ink-dim)}
-.ausgabe__stand{margin-top:12px;font-size:10px;letter-spacing:.06em;white-space:nowrap;text-transform:uppercase;color:var(--ink-dim)}
-.ausgabe__stand--da{color:#8fc4ff}
-.pick--multi:hover{transform:none}
-.ausgabe__pfeil{position:absolute;left:50%;top:-34px;width:1.5px;height:28px;background:#8fc4ff;opacity:.8}
-.ausgabe__pfeil::after{content:'';position:absolute;left:-4px;bottom:-2px;border:5px solid transparent;border-top:7px solid #8fc4ff;border-bottom:0}
-.ausgabe__pfeil::before{content:'';position:absolute;left:-2.5px;top:0;width:6px;height:6px;border-radius:50%;background:#cfe6ff;box-shadow:0 0 6px #8fc4ff;animation:pfeil-signal 1.6s linear infinite}
-.ausgabe--bald .ausgabe__pfeil,.ausgabe--bald .ausgabe__pfeil::after{opacity:.6}
-.ausgabe--bald .ausgabe__pfeil{background:#5f5f5f}.ausgabe--bald .ausgabe__pfeil::after{border-top-color:#5f5f5f}.ausgabe--bald .ausgabe__pfeil::before{background:#8a8a8a;box-shadow:none}
-@keyframes pfeil-signal{0%{top:0;opacity:0}20%{opacity:1}80%{opacity:1}100%{top:22px;opacity:0}}
-@media(prefers-reduced-motion:reduce){.ausgabe__pfeil::before{animation:none;opacity:0}}
-.newsline{margin:22px 0 0;font-size:14px}
-.newsline a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line)}
-.newsline a b{font-weight:500;background:linear-gradient(90deg,#38e07b 0%,#5cc8ff 34%,#b49cff 67%,#ffb454 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
-.newsline a:hover{border-color:#8fc4ff}
-/* ---------- gemeinsamer Unterbau ---------- */
-.shared{
-  border-top:1px solid var(--line);margin-top:44px;padding:34px 0 0;
-  display:grid;gap:22px;
-}
+/* PC-Tools */
+.pc{border-top:1px solid var(--line);padding-top:44px}
+.pc .kicker{color:var(--ink-dim)}
+.pc h2{font-size:clamp(14px,2vw,18px)}
+.tools{display:grid;gap:12px;margin:28px 0 0;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.tool{border:1px solid var(--line);padding:16px 18px;text-decoration:none;color:inherit;transition:border-color .18s,transform .18s}
+.tool:hover{border-color:var(--c);transform:translateY(-2px)}
+.tool b{display:block;font-family:'Press Start 2P',monospace;font-weight:400;font-size:12.5px;color:var(--c);margin-bottom:8px}
+.tool span{display:block;font-size:13px;line-height:1.5;color:var(--ink-dim)}
+.tool i{display:block;margin-top:6px;font-style:normal;font-size:12px;color:var(--gold)}
+.pc__note{margin:16px 0 0;text-align:center;font-size:13.5px;color:var(--ink-dim)}
+
+.shared{display:grid;gap:22px;margin-top:64px;border-top:1px solid var(--line);padding-top:32px}
 @media(min-width:760px){.shared{grid-template-columns:repeat(3,1fr)}}
-.shared h2{
-  font-size:12.5px;letter-spacing:.18em;text-transform:uppercase;
-  color:var(--ink-dim);margin:0 0 8px;font-weight:500;
-}
-.shared h2::before{content:'# ';color:var(--red);font-weight:700}
+.shared h4{margin:0 0 6px;font-size:12.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-dim);font-weight:500}
+.shared h4::before{content:'# ';color:var(--red);font-weight:700}
 .shared p{margin:0;font-size:14px;line-height:1.7;color:var(--ink-dim)}
-
-
-/* Mindmap: RAW-BEAM in der Mitte, Tools ringsherum */
-.mind{position:relative;display:grid;gap:78px 22px;width:100%}
-@media(min-width:820px){.mind{grid-template-columns:repeat(3,1fr)}}
-.mind .pick{grid-column:auto;background:var(--bg);z-index:1;padding:24px 22px 22px}
-.mind .pick .logo{font-size:clamp(17px,2.2vw,24px)}
-.mind .pick__text{margin-top:16px;font-size:14px}
-.mind .mind__center{grid-column:1/-1;justify-self:center;width:min(640px,100%);padding:16px 24px 14px;
-  box-shadow:0 0 40px rgba(255,192,32,.10)}
-.mind .mind__center .pick__console{margin-bottom:8px}
-/* Ueberschriften der Kacheln auf gleicher Hoehe: Platz fuer zwei Zeilen Konsolenname */
-@media(min-width:820px){.mind .pick:not(.mind__center) .pick__console{min-height:3.4em;display:flex;flex-direction:column;justify-content:flex-end}}
-.mind .mind__center .logo{font-size:clamp(15px,2vw,19px)}
-.mind .mind__center .pick__text{margin-top:8px;font-size:13.5px}
-.mind .mind__center .pick__go{padding-top:8px}
-.mind__links{position:relative;display:flex;flex-wrap:wrap;gap:10px 26px;justify-content:center;align-items:center;margin-top:12px}
-.mind__links .pick__go{padding-top:0;margin:0;border-bottom:1px solid transparent;text-decoration:none}
-.mind__links .pick__go:hover{border-color:currentColor}
-.mind__play{font:700 16px 'JetBrains Mono',monospace;color:#070605;background:#ffc020;border:0;padding:12px 24px;cursor:pointer;
-  box-shadow:0 0 18px rgba(255,192,32,.35);transition:transform .15s;animation:play-puls 1.6s ease-in-out infinite}
-.mind__play:hover,.mind__play:focus-visible{animation:none;box-shadow:0 0 40px rgba(255,192,32,.9);transform:scale(1.06);outline:none}
-/* Video-Knopf pulsiert: Leuchten plus Ring, der nach aussen laeuft */
-@keyframes play-puls{
-  0%{transform:scale(1);box-shadow:0 0 14px rgba(255,192,32,.45),0 0 0 0 rgba(255,192,32,.7)}
-  50%{transform:scale(1.07);box-shadow:0 0 36px rgba(255,192,32,.95),0 0 0 10px rgba(255,192,32,.25)}
-  100%{transform:scale(1);box-shadow:0 0 14px rgba(255,192,32,.45),0 0 0 18px rgba(255,192,32,0)}}
-.mind__video{padding:0;border:1px solid rgba(255,192,32,.5);background:#000;width:min(1100px,94vw);max-width:none}
-.mind__video::backdrop{background:rgba(0,0,0,.82)}
-.mind__video video{display:block;width:100%;height:auto}
-.mind__close{position:absolute;top:6px;right:8px;z-index:2;font:400 26px/1 monospace;color:#ffc020;background:rgba(0,0,0,.6);border:0;cursor:pointer;padding:2px 8px}
-.mind__neu{position:relative;margin:12px auto 0;max-width:62ch;padding:10px 14px;font-size:13.5px;line-height:1.65;color:var(--ink);
-  border:1px solid rgba(255,192,32,.55);background:rgba(255,192,32,.06);box-shadow:0 0 22px rgba(255,192,32,.12)}
-.mind__neu b{color:#ffc020;font-weight:500}
-.mind__tag{display:inline-block;margin-right:10px;padding:1px 7px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;
-  color:#070605;background:#ffc020;vertical-align:1px}
-.mind__legend{display:block;margin-top:4px;font-size:12px;color:#a8873a}
-.mind__lines line{transition:stroke .15s,stroke-width .15s}
-.mind__lines line.hell{stroke:#ffe08a;stroke-width:3}
-.mind__lines{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;overflow:visible}
-.mind__lines .heute{stroke:#ffc020;stroke-width:1.5}
-.mind__lines .spaeter{stroke:#5f5f5f;stroke-width:1.5}
-.mind__lines .bald{stroke:#c9971c;stroke-width:1.5;stroke-dasharray:5 4}
-.mind__lines text{font:500 10.5px 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;
-  paint-order:stroke;stroke:#070605;stroke-width:7px;stroke-linejoin:round}
-.mind__lines .lbl--heute{fill:#ffc020}
-.mind__lines .lbl--spaeter{fill:#8a8a8a}
-.mind__lines .lbl--bald{fill:#c9971c}
-@media(max-width:819px){.mind__lines{display:none}}
-.mind__title{width:100%;text-align:center;margin:0 0 40px;padding:22px 16px;font-family:'Press Start 2P',monospace;
-  font-size:clamp(14px,2.3vw,22px);line-height:1.7;font-weight:400;letter-spacing:.02em;position:relative;
-  background:linear-gradient(90deg,#38e07b 0%,#5cc8ff 25%,#b49cff 50%,#ffb454 75%,#38e07b 100%);background-size:200% 100%;
-  -webkit-background-clip:text;background-clip:text;color:transparent;animation:titelfluss 8s linear infinite;
-  filter:drop-shadow(0 0 10px rgba(140,190,255,.35))}
-.mind__title::before,.mind__title::after{content:'';position:absolute;left:12%;right:12%;height:1px;
-  background:linear-gradient(90deg,transparent,rgba(255,192,32,.7),transparent)}
-.mind__title::before{top:0}.mind__title::after{bottom:0}
-.mind__title span{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#ffc020;
-  text-shadow:0 0 10px rgba(255,192,32,.8),0 0 26px rgba(255,140,40,.5)}
-@keyframes titelfluss{from{background-position:0% 0}to{background-position:-200% 0}}
-/* Puls: Band leuchtet beim Eintreffen der Signale, sendende Tools gluehen */
-@keyframes bandpuls{0%,100%{box-shadow:0 0 30px rgba(255,192,32,.08);border-color:rgba(255,192,32,.3)}
-  50%{box-shadow:0 0 46px rgba(255,192,32,.32),inset 0 0 18px rgba(255,192,32,.08);border-color:rgba(255,192,32,.85)}}
-@keyframes sendepuls{0%,100%{box-shadow:0 0 0 rgba(255,192,32,0)}50%{box-shadow:0 0 26px rgba(255,192,32,.22)}}
-@keyframes logopuls{0%,100%{text-shadow:0 0 8px rgba(255,192,32,.45),0 0 20px rgba(255,140,40,.2)}50%{text-shadow:0 0 12px rgba(255,210,90,.9),0 0 30px rgba(255,160,40,.5)}}
-.mind__lines .signal--heute{fill:#ffc020;filter:drop-shadow(0 0 3px #ffc020)}
-.mind__lines .signal--spaeter{fill:#8a8a8a}
-.mind__lines .signal--bald{fill:#c9971c}
-footer{padding:40px 0 56px;color:var(--ink-dim);font-size:14px;text-align:center}
+footer{padding:48px 0 56px;color:var(--ink-dim);font-size:14px;text-align:center;position:relative;z-index:1}
 footer a{color:var(--md);text-decoration:none;border-bottom:1px solid var(--line)}
-footer a:hover{border-color:var(--md)}
 </style>
 </head>
 <body>
 
 <header>
   <div class="wrap">
+    <div class="top">
+      <a class="top__name" href="https://liquid-wq.github.io/">RAW</a>
+      <nav aria-label="Main">
+        <a href="https://liquid-wq.github.io/multi-raw-esp/">MULTI-RAW ESP</a>
+        <a href="https://liquid-wq.github.io/raw-beam/">RAW-BEAM</a>
+        <a href="#pc">PC tools</a>
+      </nav>
+    </div>
     <p class="xmas">Merry Christmas</p>
-    <p class="eyebrow"><span class="slash">//</span> Flash cartridges &middot; GDEMU &middot; Real hardware &middot; RetroAchievements</p>
-    <h1>Earn RetroAchievements on an actual <i>NES</i>, <em>Super Nintendo</em>, <b>Mega Drive</b>, <u>Saturn</u> or <span class="h1dc">Dreamcast</span>.</h1>
-    <p class="sub">
-      No emulator, no ROM patch. What the achievement set needs is read on the real
-      console while the game runs, and your PC &mdash; or the MULTI-RAW ESP board &mdash;
-      evaluates the achievement conditions from what it sees. Pick your console.
-    </p>
-    <p class="newsline"><a href="https://liquid-wq.github.io/raw-beam/">New: achievement popups via your <b>OSSC</b> &mdash; and MULTI-RAW ESP, <span class="puls">wireless</span> &rsaquo;</a></p>
+
+    <div class="hero">
+      <p class="eyebrow">RetroAchievements on real consoles</p>
+      <h1>Your console unlocks it.<br><span>Your TV shows it.</span> <em class="puls">Wireless.</em></h1>
+      <p class="hero__tools">with <b class="t-esp">MULTI-RAW ESP</b> &amp; <b class="t-beam">RAW-BEAM</b> <span>OSSC mod (optional)</span></p>
+      <p class="hero__sub">A small <b>ESP32 board</b> runs the RAW tools, so your PC stays off. With an <b>OSSC</b>,
+        every unlock and your achievement list appear right in the picture, and the game never pauses.</p>
+
+      <div class="film">
+        <video playsinline controls preload="none" width="1920" height="1080" poster="https://liquid-wq.github.io/raw-beam/img/popup-achievement.png"></video>
+        <button type="button" class="film__play" data-video="video/multi-raw-esp-preview.mp4" aria-label="Play the video"><span>&#9654; Watch it run</span></button>
+      </div>
+    </div>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step__n">1</div>
+        <h3>Get an ESP32-S3 board</h3>
+        <p>ESP32-S3-DevKitC-1 N16R8. It plugs into your flash cartridge's USB port.</p>
+      </div>
+      <div class="step">
+        <div class="step__n">2</div>
+        <h3>Run the setup program</h3>
+        <p>Once, on Windows: tick your consoles, enter your WiFi and RetroAchievements login. Updates come the same way.</p>
+      </div>
+      <div class="step step--hl">
+        <div class="step__n">3</div>
+        <h3>Play</h3>
+        <p>Achievements unlock on your profile. With an OSSC, <b>RAW-BEAM</b> puts popups and your list right in the picture.</p>
+      </div>
+    </div>
+
+    <div class="cta">
+      <a class="btn btn--main" href="https://liquid-wq.github.io/multi-raw-esp/">Get started with MULTI-RAW ESP &rsaquo;</a>
+      <a class="btn btn--line" href="https://liquid-wq.github.io/raw-beam/">What is RAW-BEAM? &rsaquo;</a>
+    </div>
+    <p class="systems"><b>Mega Drive</b> &middot; <b>Super Nintendo</b> &middot; <b>Dreamcast</b> &mdash; all in one board</p>
   </div>
 </header>
 
 <main>
   <div class="wrap">
-    <h2 class="mind__title">The RAW tools can now communicate with the <span>OSSC</span></h2>
-    <p class="mind__hinweis"><span class="puls">Support for the other tools will be added step by step via updates</span></p>
-    <div class="mind">
-      <svg class="mind__lines" aria-hidden="true"></svg>
 
-      <a class="pick pick--nes" data-to="spaeter" href="https://liquid-wq.github.io/raw-nes/">
-        <p class="pick__console">NES &middot; Famicom</p>
-        <p class="logo">RAW-NES</p>
-        <p class="pick__text">
-          For the <b>EverDrive N8 PRO</b>. One program file with the cores built in.
-          The game is detected exactly, every frame is evaluated, and the game runs
-          exactly as it would without it.
-        </p>
-        <span class="pick__go">Open RAW-NES &rsaquo;</span>
-      </a>
-      <a class="pick pick--snes" data-to="spaeter" href="https://liquid-wq.github.io/raw-snes/">
-        <p class="pick__console">Super Nintendo &middot; Super Famicom</p>
-        <p class="logo">RAW-SNES</p>
-        <p class="pick__text">
-          For the <b>FXPak Pro</b>. The cartridge passes the values the achievement
-          set needs to your PC as the game runs. <b>One program</b>, connected directly over USB.
-        </p>
-        <span class="pick__go">Open RAW-SNES &rsaquo;</span>
-      </a>
-      <a class="pick pick--md" data-to="heute" href="https://liquid-wq.github.io/mega-raw/">
-        <p class="pick__console">Mega Drive &middot; Genesis</p>
-        <p class="logo">MEGA-RAW</p>
-        <p class="pick__text">For the <b>Mega EverDrive</b>. One program file with the cores built in. The cartridge identifies itself, so there is nothing to select &mdash; and it brings its own in-game save state menu along.</p>
-        <span class="pick__go">Open MEGA-RAW &rsaquo;</span>
-      </a>
-
-      <div class="pick pick--popup mind__center">
-        <p class="pick__console">Mod for the OSSC &middot; tested on OSSC v1.7</p>
-        <p class="logo">RAW-BEAM</p>
-        <p class="pick__text">The RAW tools beam the popup <b class="ra">R</b>ight <b class="ra">A</b>way to your screen.</p>
-        <p class="mind__neu"><span class="mind__tag">Live in-game</span>Open your <b>achievement list</b> with the OSSC remote while you play: see which ones you already have and what each one takes. With MULTI-RAW ESP and MEGA-RAW. More in the video and on the RAW-BEAM page.</p>
-        <p class="pick__text"><span class="mind__legend">Popup support for the other tools follows step by step with updates.</span></p>
-        <div class="mind__links">
-          <button type="button" class="mind__play" data-video="video/multi-raw-esp-preview.mp4">&#9654; Watch the preview video</button>
-          <a class="pick__go" href="https://liquid-wq.github.io/raw-beam/">Open RAW-BEAM &rsaquo;</a>
-          <a class="pick__go" href="https://liquid-wq.github.io/raw-beam/setup.html">Setup guide &rsaquo;</a>
-        </div>
+    <section class="beam" id="raw-beam">
+      <p class="kicker">RAW-BEAM &middot; a firmware mod for the OSSC</p>
+      <h2>The transporter room<br>in your <span>OSSC</span></h2>
+      <p class="lead">RAW-BEAM turns your OSSC into a receiver for the RAW tools. <b>The tools draw the popup and beam it to your OSSC. The OSSC shows it on your screen</b>, on top of the game, so nothing inside the game is touched. Press OK on the OSSC remote and your achievement list opens, live, while you keep playing.</p>
+      <div class="gifs">
+        <figure>
+          <img src="https://liquid-wq.github.io/raw-beam/img/achievement-popup.gif" alt="A golden achievement popup slides in at the bottom of the TV picture while the game keeps running" loading="lazy">
+          <figcaption><b>Unlock</b> &mdash; the popup slides in, the game keeps running.</figcaption>
+        </figure>
+        <figure>
+          <img src="https://liquid-wq.github.io/raw-beam/img/achievement-list.gif" alt="The achievement list opened with the OSSC remote, drawn over the running game" loading="lazy">
+          <figcaption><b>OK on the remote</b> &mdash; your achievement list, live in game.</figcaption>
+        </figure>
       </div>
+      <div class="beam__links">
+        <a href="https://liquid-wq.github.io/raw-beam/">Open RAW-BEAM &rsaquo;</a>
+        <a href="https://liquid-wq.github.io/raw-beam/setup.html">Setup guide &rsaquo;</a>
+      </div>
+    </section>
 
-      <a class="pick pick--sat" data-to="spaeter" href="https://liquid-wq.github.io/raw-turn/">
-        <p class="pick__console">Sega Saturn</p>
-        <p class="logo">RAW-TURN</p>
-        <p class="pick__text">
-          For the <b>SAROO</b>. A small addition to its firmware hands the values to
-          your PC every single frame, and the program sets up the SD card for you.
-        </p>
-        <span class="pick__go">Open RAW-TURN &rsaquo;</span>
-      </a>
-      <a class="pick pick--dc pick--dc-live" data-to="spaeter" href="https://liquid-wq.github.io/dream-raw/">
-        <p class="pick__console">Sega Dreamcast</p>
-        <p class="logo">DREAM-RAW</p>
-        <p class="pick__text">
-          For the <b>GDEMU</b>. Its own console menu, <b>DC-RAW</b>, starts your games and
-          passes the values to your PC over a serial cable, and the program sets up the SD
-          card for you.
-        </p>
-        <span class="pick__go">Open DREAM-RAW &rsaquo;</span>
-      </a>
-      <div class="pick pick--multi" data-to="heute">
-        <p class="pick__console">All tools in one</p>
-        <p class="logo">MULTI-RAW</p>
-        <p class="ausgaben__titel">your choice</p>
-        <div class="ausgaben">
-          <a class="ausgabe" href="https://liquid-wq.github.io/multi-raw-esp/"><span class="ausgabe__pfeil" aria-hidden="true"></span>
-            <p class="ausgabe__kopf"><span class="puls">Wireless</span><br>ESP32</p>
-            <p class="ausgabe__text">Your PC stays off</p>
-            <span class="ausgabe__stand ausgabe__stand--da">Available now &rsaquo;</span>
-          </a>
-          <div class="ausgabe ausgabe--bald"><span class="ausgabe__pfeil" aria-hidden="true"></span>
-            <p class="ausgabe__kopf">All in one<br>PC program</p>
-            <p class="ausgabe__text">Every console in one exe</p>
-            <span class="ausgabe__stand">Coming</span>
+    <section class="menus" id="menus">
+      <p class="kicker">Drawn by the RAW tools</p>
+      <h2>Their own in-game menus</h2>
+      <p class="lead">Open a menu in the middle of the game, on the real console. <b>Drawn by the tool itself</b>, with save states built in. Wireless with MULTI-RAW ESP or with the tool on your PC, it works the same.</p>
+      <div class="menus__grid">
+        <a class="menu menu--snes" href="https://liquid-wq.github.io/raw-snes/">
+          <div class="menu__bild menu__bild--video"><video src="video/snes-menu.mp4" poster="img/snes-menu.jpg" autoplay muted loop playsinline preload="metadata" aria-label="RAW-SNES's save state menu drawn over a running Super Nintendo game"></video></div>
+          <div class="menu__text">
+            <span class="menu__tag"><span class="neu">Coming soon</span>RAW-SNES &middot; FXPak Pro</span>
+            <h3>Save states that keep their sound</h3>
+            <p>It was an absolute pain, but the gap that was always there is finally closed: now the sound is saved, too. Load a state on your Super Nintendo and the music plays on, exactly where it was.</p>
           </div>
-        </div>
+        </a>
+        <a class="menu menu--md" href="https://liquid-wq.github.io/mega-raw/">
+          <div class="menu__bild menu__bild--video"><video src="video/megaraw-menu.mp4" poster="img/megaraw-menu.jpg" autoplay muted loop playsinline preload="metadata" aria-label="MEGA-RAW's save state menu drawn over a running Mega Drive game"></video></div>
+          <div class="menu__text">
+            <span class="menu__tag">MEGA-RAW &middot; Mega EverDrive CORE &middot; PRO coming soon</span>
+            <h3>Its own save state menu</h3>
+            <p>Save and load on your Mega Drive from a menu MEGA-RAW draws right into the game.</p>
+          </div>
+        </a>
       </div>
-    </div>
-    <dialog class="mind__video" aria-label="Preview video">
-      <button type="button" class="mind__close" aria-label="Close">&times;</button>
-      <video controls playsinline preload="none" width="1920" height="1080"></video>
-    </dialog>
+      <p class="menus__more">More consoles will follow, step by step with updates.</p>
+    </section>
 
+    <section class="chips" id="chips">
+      <span class="chips__badge" role="img" aria-label="Psst, don't tell anyone">&#129323;&#129323;&#129323;</span>
+      <p class="kicker">Super Nintendo &middot; RAW-SNES &middot; soon in MULTI-RAW ESP</p>
+      <h2>Enhancement-chip games, <span>too</span></h2>
+      <p class="lead">Own FPGA cores for the FXPak Pro let RAW-SNES read games with an extra chip in the cartridge, <b>with nothing patched</b>. Soon wireless, too, in MULTI-RAW ESP.</p>
+      <div class="chips__row">
+        <div class="chip"><b>SA-1</b><span>e.g. Super Mario RPG</span></div>
+        <div class="chip"><b>Super FX</b><span>e.g. Star Fox</span></div>
+        <div class="chip"><b>Cx4</b><span>e.g. Mega Man X2</span></div>
+        <div class="chip"><b>S-DD1</b><span>e.g. Star Ocean</span></div>
+        <div class="chip"><b>DSP</b><span>e.g. Super Mario Kart</span></div>
+      </div>
+    </section>
+
+    <section class="pc" id="pc">
+      <p class="kicker">Prefer a PC?</p>
+      <h2>One tool per console</h2>
+      <div class="tools">
+        <a class="tool" style="--c:var(--nes)" href="https://liquid-wq.github.io/raw-nes/"><b>RAW-NES</b><span>NES &middot; EverDrive N8 PRO</span></a>
+        <a class="tool" style="--c:var(--snes)" href="https://liquid-wq.github.io/raw-snes/"><b>RAW-SNES</b><span>Super Nintendo &middot; FXPak Pro</span><i>Enhancement chips: SA-1, Super FX, Cx4, S-DD1</i><i>Save states with sound &mdash; coming soon</i></a>
+        <a class="tool" style="--c:var(--md)" href="https://liquid-wq.github.io/mega-raw/"><b>MEGA-RAW</b><span>Mega Drive &middot; Mega EverDrive</span><i>RAW-BEAM via USB-Blaster</i></a>
+        <a class="tool" style="--c:var(--sat)" href="https://liquid-wq.github.io/raw-turn/"><b>RAW-TURN</b><span>Saturn &middot; SAROO</span></a>
+        <a class="tool" style="--c:var(--dc)" href="https://liquid-wq.github.io/dream-raw/"><b>DREAM-RAW</b><span>Dreamcast &middot; GDEMU</span></a>
+      </div>
+      <p class="pc__note">All tools in one PC program: MULTI-RAW &mdash; coming.</p>
+    </section>
 
     <div class="shared">
       <div>
-        <h2>Games stay unpatched</h2>
-        <p>No IPS file, no patched disc image. The games run exactly as they would
-        without the tools, and nothing is written back into a running game.</p>
+        <h4>Games stay unpatched</h4>
+        <p>No IPS file, no patched disc image. The games run exactly as they would without the tools.</p>
       </div>
       <div>
-        <h2>Hardcore: planned</h2>
-        <p>Not active yet: RetroAchievements only counts Hardcore unlocks from
-        approved clients. The tools are still too new to be considered and still
-        have to pass a set of checks. Until then, unlocks are recorded as Softcore.</p>
+        <h4>Hardcore: planned</h4>
+        <p>RetroAchievements only counts Hardcore unlocks from approved clients. Until the tools pass its checks, unlocks are recorded as Softcore.</p>
       </div>
       <div>
-        <h2>Free to use</h2>
-        <p>The source is public to read and audit, but it is not open source. Each
-        project ships its own license.</p>
+        <h4>Free to use</h4>
+        <p>The source is public to read and audit, but it is not open source. Each project ships its own license.</p>
       </div>
     </div>
   </div>
@@ -445,47 +322,9 @@ footer a:hover{border-color:var(--md)}
 
 <script>
 (function(){
-  var m=document.querySelector('.mind'); if(!m) return;
-  var ruhig=/standbild/.test(location.hash)||window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function zeichne(){
-    var s=m.querySelector('.mind__lines'), c=m.querySelector('.mind__center');
-    var r=m.getBoundingClientRect(), cr=c.getBoundingClientRect();
-    var h='<defs><marker id="p-heute" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ffc020"/></marker>'+
-          '<marker id="p-bald" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c9971c"/></marker>'+
-          '<marker id="p-spaeter" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5f5f5f"/></marker></defs>';
-    var lb='';
-    m.querySelectorAll('[data-to]').forEach(function(t){
-      var b=t.getBoundingClientRect(), oben=b.top<cr.top;
-      var x1=b.left+b.width/2-r.left, y1=(oben?b.bottom:b.top)-r.top;
-      var x2=Math.min(Math.max(x1,cr.left-r.left+60),cr.right-r.left-60), y2=(oben?cr.top-4:cr.bottom+4)-r.top;
-      var k=t.getAttribute('data-to');
-      h+='<line class="'+k+'" x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" marker-end="url(#p-'+k+')"/>';
-      var mx=(x1+x2)/2, my=(y1+y2)/2+4;
-      lb+='<text class="lbl--'+k+'" x="'+mx+'" y="'+my+'" text-anchor="middle">'+(k==='heute'?'Popup supported':k==='bald'?'Coming soon':'Not supported yet')+'</text>';
-      if(!ruhig){
-        var f=1-14/Math.hypot(x2-x1,y2-y1), p='M'+x1+' '+y1+' L'+(x1+(x2-x1)*f)+' '+(y1+(y2-y1)*f);
-        for(var n=0;n<2;n++) h+='<circle class="signal signal--'+k+'" r="3"><animateMotion dur="1.6s" begin="'+(n*0.8)+'s" repeatCount="indefinite" path="'+p+'" keyPoints="0;1" keyTimes="0;1"/><animate attributeName="opacity" values="0;1;1;0" dur="1.6s" begin="'+(n*0.8)+'s" repeatCount="indefinite"/></circle>';
-      }
-    });
-    s.innerHTML=h+lb;
-    var ls=s.querySelectorAll('line');
-    m.querySelectorAll('[data-to]').forEach(function(t,i){
-      t.onmouseenter=function(){ls[i].classList.add('hell')}; t.onmouseleave=function(){ls[i].classList.remove('hell')};
-    });
-    c.onmouseenter=function(){ls.forEach(function(l){if(l.classList.contains('heute'))l.classList.add('hell')})};
-    c.onmouseleave=function(){ls.forEach(function(l){l.classList.remove('hell')})};
-  }
-  var dlg=document.querySelector('.mind__video'), vid=dlg&&dlg.querySelector('video');
-  document.querySelectorAll('.mind__play').forEach(function(k){k.onclick=function(){
-    if(!vid.getAttribute('src')) vid.setAttribute('src',k.getAttribute('data-video'));
-    dlg.showModal(); vid.play();
-  }});
-  if(dlg){
-    dlg.querySelector('.mind__close').onclick=function(){dlg.close()};
-    dlg.addEventListener('click',function(e){if(e.target===dlg)dlg.close()});
-    dlg.addEventListener('close',function(){vid.pause()});
-  }
-  window.addEventListener('resize',zeichne); window.addEventListener('load',zeichne); zeichne();
+  var f=document.querySelector('.film'); if(!f) return;
+  var v=f.querySelector('video'), b=f.querySelector('.film__play');
+  b.onclick=function(){ if(!v.getAttribute('src')) v.setAttribute('src',b.getAttribute('data-video')); f.classList.add('laeuft'); v.play(); };
 })();
 </script>
 <script src="sprache.js" defer></script>
